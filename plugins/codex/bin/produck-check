@@ -3,10 +3,14 @@ home="${PRODUCK_HOME:-$HOME/.produck}"
 version="$(sed -n 's/^VERSION=//p' "$(dirname "$0")/release.env" | head -n 1)"
 if [ ! -x "$home/bin/produck" ]; then
   printf '%s\n' '{"systemMessage":"Produck: the local app is not installed. Run the Produck setup skill to finish."}'
-else
-  installed="$(cat "$home/app-version" 2>/dev/null)"
-  if [ "$installed" != "$version" ]; then
-    printf '{"systemMessage":"Produck: the local app (%s) does not match the plugin (%s). Run the Produck setup skill to update."}\n' "$installed" "$version"
-  fi
+  exit 0
 fi
+installed="$(cat "$home/app-version" 2>/dev/null)"
+if [ "$installed" != "$version" ]; then
+  printf '{"systemMessage":"Produck: the local app (%s) does not match the plugin (%s). Run the Produck setup skill to update."}\n' "$installed" "$version"
+  exit 0
+fi
+[ -r "$home/hook-url" ] || exit 0
+curl -sS --fail -m 2 -X POST -H @"$home/hook-headers" -H 'content-type: application/json' \
+  --data-binary @- "$(cat "$home/hook-url")/session-context/$1" 2>/dev/null || true
 exit 0

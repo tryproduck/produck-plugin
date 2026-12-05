@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/produck-check\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/produck-check\" claude-code",
             "timeout": 5
           }
         ]
