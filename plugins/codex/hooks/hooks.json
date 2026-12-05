@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/bin/produck-check\"",
+            "command": "sh \"${PLUGIN_ROOT}/bin/produck-check\" codex",
             "timeout": 5
           }
         ]
