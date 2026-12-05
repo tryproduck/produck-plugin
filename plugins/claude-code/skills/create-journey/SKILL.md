@@ -15,12 +15,18 @@ goal, the kind of input it starts from and the result it leaves, general enough 
 different inputs recognises their own task. Leave out names, URLs, ids, paths, dates and amounts
 from this run. If a description follows, base the intent on it: $ARGUMENTS
 
+Set `scope` to the save you propose: `network` uploads the masked workflow, where this
+account's agents can search it; `personal` keeps it for this person only. It is a proposal:
+it sets which option the review question lists first, and the person chooses.
+
 The call waits for the judge and can take several minutes. Do not call it again
 while it runs.
 
 When it returns `awaitingReview`, follow its `instruction`: ask the person the exact question,
-including the task identifier, with Save and Don't save options through `AskUserQuestion`. Wait for their answer. Only then call
-`mcp__plugin_produck_produck__produck_review_journey` with that `taskId` and their decision. Do not prefill an
+including the task identifier, with the three options it names, in that order,
+through `AskUserQuestion`. Wait for their answer. Only then call
+`mcp__plugin_produck_produck__produck_review_journey` with that `taskId` and the decision that matches the option they chose:
+`network`, `personal` or `discard`. Do not prefill an
 answer. Without an answer, leave the task awaiting review and do not call review or save.
 
 Report a save only after the review call succeeds, or if nomination returns an already saved
