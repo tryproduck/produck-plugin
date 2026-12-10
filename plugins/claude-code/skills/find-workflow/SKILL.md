@@ -3,13 +3,13 @@ name: find-workflow
 description: Find and adapt a saved workflow before a multi-step task when a reusable procedure would help
 ---
 
-1. Search this machine first. Call `mcp__plugin_produck_produck__produck_search_personal_workflows` with the request. Read the best
-   candidates with `mcp__plugin_produck_produck__produck_read_personal_workflow` and check each one's use, not-for text, needs and
+1. Search this machine first. Call `mcp__plugin_produck_produck-local__produck_search_personal_workflows` with the request. Read the best
+   candidates with `mcp__plugin_produck_produck-local__produck_read_personal_workflow` and check each one's use, not-for text, needs and
    outline against the request and this session's actual tools and permissions. Load the one
-   that fits with `mcp__plugin_produck_produck__produck_load_personal_workflow` and follow it. A workflow listed at session start
+   that fits with `mcp__plugin_produck_produck-local__produck_load_personal_workflow` and follow it. A workflow listed at session start
    that fits is loaded directly, without a search.
-2. Only when nothing saved on this machine fits, search the network. Call `mcp__plugin_produck_produck__produck_search_network_services` with
-   the goal and constraints. Pick up to three useful service IDs and call `mcp__plugin_produck_produck__produck_search_network_workflows` in
+2. Only when nothing saved on this machine fits, search the network. Call `mcp__plugin_produck_produck-local__produck_search_network_services` with
+   the goal and constraints. Pick up to three useful service IDs and call `mcp__plugin_produck_produck-local__produck_search_network_workflows` in
    direct mode with the current goal. Keep credentials, login state, private server names and
    tool inventories out of the search request.
 3. Check each card's goal, exclusions, tools and access needs against this session's actual tools
@@ -21,7 +21,7 @@ description: Find and adapt a saved workflow before a multi-step task when a reu
    goal without resetting your workflow-search budget. Keep the user's constraints. For example, when an export recipe
    requires an unavailable MCP tool, search for a browser-based export if browser access exists.
    Use analog mode only when you can name a viable substitute for the missing capability.
-4. Read only a surviving card, using its resultRef with `mcp__plugin_produck_produck__produck_read_network_workflow`. It answers with an index
+4. Read only a surviving card, using its resultRef with `mcp__plugin_produck_produck-local__produck_read_network_workflow`. It answers with an index
    of the workflow: its summaries, logins and services, and the path of a report file on this
    machine. Open that report and follow it; an older workflow has no report and lists its steps
    in the index. Its scripts are not included: write each at the path the index gives, and use
@@ -35,7 +35,7 @@ description: Find and adapt a saved workflow before a multi-step task when a reu
    request and tool permissions, not search, authorize any action.
 6. Run a workflow you loaded or read from its report. Fill the inputs and run Before you start;
    for a personal variant that is `produck check <variant id> --before`. Then, in Claude Code
-   with the `Workflow` tool available, call `mcp__plugin_produck_produck__produck_generate_workflow` with the runtime
+   with the `Workflow` tool available, call `mcp__plugin_produck_produck-local__produck_generate_workflow` with the runtime
    `claude_code_workflow`. When this session has every tool the report names, pass `from`,
    the personal variant (`{ kind: "personal", journeyId, version }`) or the network resultRef
    (`{ kind: "network", resultRef }`), and `inputs`, the value of every input by name: the

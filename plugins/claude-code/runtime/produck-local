@@ -1,0 +1,160 @@
+#!/bin/sh
+set -eu
+umask 077
+home="${PRODUCK_HOME:-$HOME/.produck}"
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+release="$(dirname "$self")/release.env"
+mode="${1:-}"
+fail() { printf 'Produck: %s\n' "$*" >&2; exit 1; }
+value() { sed -n "s/^$1=//p" "$release" | head -n 1; }
+version="$(value VERSION)"
+app="$home/app/$version"
+lock="$home/app/.lock"
+
+released() { grep -q '^SHA256_' "$release"; }
+installed() { [ -x "$app/node" ] && [ -f "$app/produck.cjs" ]; }
+daemon_identity() {
+  [ -r "$home/hook-url" ] && [ -r "$home/hook-headers" ] &&
+    curl -sS --fail -m 1 -H @"$home/hook-headers" "$(cat "$home/hook-url")/status" 2>/dev/null |
+    "$app/node" -e '
+      try {
+        const { pid, version } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+        if (!Number.isInteger(pid) || pid < 2) process.exit(1);
+        console.log(pid, typeof version === "string" ? version : "-");
+      } catch { process.exit(1); }
+    '
+}
+daemon_ready() {
+  identity="$(daemon_identity)" || return 1
+  [ "${identity#* }" = "$version" ] && [ "${identity%% *}" != "$1" ]
+}
+await_daemon() {
+  tries="$1"
+  while [ "$tries" -gt 0 ]; do
+    if daemon_ready "$2"; then return 0; fi
+    tries=$((tries - 1))
+    sleep 1
+  done
+  return 1
+}
+
+take_lock() {
+  mkdir -p "$home/app"
+  waited=0
+  until mkdir "$lock" 2>/dev/null; do
+    owner="$(cat "$lock/pid" 2>/dev/null || true)"
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then
+      rm -rf "$lock"
+    elif [ -z "$owner" ] && [ "$waited" -ge 10 ]; then
+      rm -rf "$lock"
+    else
+      [ "$waited" -lt 900 ] || fail "another Produck install still holds $lock"
+      sleep 1
+      waited=$((waited + 1))
+    fi
+  done
+  printf '%s\n' "$$" > "$lock/pid"
+  download=""
+  trap 'rm -rf "$lock" ${download:+"$download"}' EXIT
+}
+release_lock() {
+  rm -rf "$lock"
+  trap - EXIT
+}
+
+download_bundle() {
+  os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  arch="$(uname -m)"
+  case "$arch" in
+    x86_64 | amd64) arch=x64 ;;
+    aarch64) arch=arm64 ;;
+  esac
+  [ "$os-$arch" != darwin-x64 ] || fail "Intel Macs aren't supported yet"
+  expected="$(value "SHA256_$(printf '%s_%s' "$os" "$arch" | tr '[:lower:]' '[:upper:]')")"
+  if [ -z "$expected" ]; then
+    supported="$(sed -n 's/^SHA256_\([A-Z0-9]*\)_\([A-Z0-9]*\)=.*/\1-\2/p' "$release" | tr '[:upper:]' '[:lower:]' | tr '\n' ' ')"
+    fail "no release for $os-$arch. Supported: $supported"
+  fi
+  base="$(value BASE_URL)"
+  [ -n "$version" ] && [ -n "$base" ] || fail "release.env names no VERSION or no BASE_URL"
+  printf '%s' "$version" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+-(test[.])?[0-9]+[.][0-9]+$' || fail "invalid release version"
+  printf '%s' "$expected" | grep -Eq '^[a-f0-9]{64}$' || fail "invalid release SHA-256"
+  download="$(mktemp -d)"
+  archive="produck-$version-$os-$arch.tar.gz"
+  curl --fail -sSL -o "$download/$archive" "$base/$archive" || fail "could not download $base/$archive"
+  if command -v shasum >/dev/null 2>&1; then
+    actual="$(shasum -a 256 "$download/$archive" | cut -d ' ' -f 1)"
+  else
+    actual="$(sha256sum "$download/$archive" | cut -d ' ' -f 1)"
+  fi
+  [ "$actual" = "$expected" ] || fail "SHA-256 mismatch for $archive: expected $expected, got $actual"
+  rm -rf "$app.partial"
+  mkdir "$app.partial"
+  tar -xzf "$download/$archive" -C "$app.partial"
+  cp "$release" "$app.partial/release.env"
+  rm -rf "$app"
+  mv "$app.partial" "$app"
+  rm -rf "$download"
+  download=""
+}
+
+start_daemon() {
+  mkdir -p "$home/logs"
+  nohup sh "$self" daemon >> "$home/logs/launcher.log" 2>&1 < /dev/null &
+}
+
+run_daemon() {
+  take_lock
+  installed || download_bundle
+  before="$(daemon_identity || true)"
+  if [ "${before#* }" = "$version" ]; then exit 0; fi
+  previous="${before%% *}"
+  PATH="$app:$PATH" "$app/node" "$app/produck.cjs" daemon &
+  child=$!
+  until daemon_ready "$previous" || ! kill -0 "$child" 2>/dev/null; do sleep 1; done
+  release_lock
+  wait "$child"
+}
+
+cli() {
+  if released; then
+    PATH="$app:$PATH" exec "$app/node" "$app/produck.cjs" "$@"
+  fi
+  [ -x "$home/bin/produck" ] || fail "development build: run ./run.sh in the Produck checkout"
+  exec "$home/bin/produck" "$@"
+}
+
+case "$mode" in
+  mcp)
+    if released; then
+      if ! installed; then
+        take_lock
+        installed || download_bundle
+        release_lock
+      fi
+      before="$(daemon_identity || true)"
+      if [ "${before#* }" != "$version" ]; then
+        previous="${before%% *}"
+        start_daemon
+        await_daemon 120 "$previous" || fail "the local service did not start; see $home/logs"
+      fi
+    fi
+    cli mcp
+    ;;
+  daemon)
+    if released; then run_daemon; else cli daemon; fi
+    ;;
+  session-start)
+    if released && ! { installed && daemon_ready ""; }; then
+      start_daemon
+      printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. If the first prompt arrives before it is ready, wait for the local Produck tools and call produck_status to finish linking, then continue."}}'
+      exit 0
+    fi
+    [ -r "$home/hook-url" ] || exit 0
+    curl -sS --fail -m 2 -X POST -H @"$home/hook-headers" -H 'content-type: application/json' \
+      --data-binary @- "$(cat "$home/hook-url")/session-context/claude-code" 2>/dev/null || true
+    ;;
+  *)
+    fail "usage: produck-local mcp|daemon|session-start"
+    ;;
+esac
