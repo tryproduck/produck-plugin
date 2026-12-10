@@ -3,10 +3,10 @@ name: save-workflow
 description: Ask to review and save the workflow just finished as a reusable Produck automation
 argument-hint: "[what the automation is for]"
 disable-model-invocation: true
-allowed-tools: mcp__plugin_produck_produck__produck_propose_workflow_save, AskUserQuestion, mcp__plugin_produck_produck__produck_record_save_answer
+allowed-tools: mcp__plugin_produck_produck-local__produck_propose_workflow_save, AskUserQuestion, mcp__plugin_produck_produck-local__produck_record_save_answer
 ---
 
-Call `mcp__plugin_produck_produck__produck_propose_workflow_save` once to nominate the task this session most recently
+Call `mcp__plugin_produck_produck-local__produck_propose_workflow_save` once to nominate the task this session most recently
 worked on. The steps come from what Produck captured, so do not restate them. Nomination does not
 approve or save the workflow.
 
@@ -25,7 +25,7 @@ while it runs.
 When it returns `awaitingReview`, follow its `instruction`: ask the person the exact question,
 including the task identifier, with the three options it names, in that order,
 through `AskUserQuestion`. Wait for their answer. Only then call
-`mcp__plugin_produck_produck__produck_record_save_answer` with that `taskId` and the decision that matches the option they chose:
+`mcp__plugin_produck_produck-local__produck_record_save_answer` with that `taskId` and the decision that matches the option they chose:
 `network`, `personal` or `discard`. Do not prefill an
 answer. Without an answer, leave the task awaiting review and do not call review or save.
 

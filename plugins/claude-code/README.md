@@ -1,0 +1,26 @@
+# Produck
+
+Produck captures the workflows your coding agent completes and saves the ones that work as
+reusable journeys.
+
+## What this plugin does on your computer
+
+- On first use, `runtime/produck-local` downloads the Produck app archive for your platform
+  from the `BASE_URL` named in `runtime/release.env`, checks it against the SHA-256 pinned in
+  that file and installs it under `~/.produck/app/<version>` (or `$PRODUCK_HOME`).
+- It runs a local background service for the current user (a launchd agent on macOS, a systemd
+  user unit on Linux) that receives this plugin's hook events on `127.0.0.1` and keeps them in
+  `~/.produck`.
+- It talks to `https://agentic.tryproduck.com`: the `produck` MCP server signs you in
+  there in the browser, and the local service sends masked workflow data there once this
+  computer is linked to your account. The local service also downloads a masking model on its
+  first start.
+
+## Parts
+
+- `.mcp.json`: the hosted `produck` server and the local `produck-local` server.
+- `hooks/hooks.json`: a session-start hook and six capture hooks that forward to the local
+  service.
+- `skills/`: `save-workflow` and `find-workflow`.
+
+Remove everything with `~/.produck/bin/produck uninstall --purge`, then uninstall the plugin.

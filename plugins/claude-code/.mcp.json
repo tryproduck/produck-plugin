@@ -1,10 +1,13 @@
 {
   "mcpServers": {
     "produck": {
-      "command": "sh",
+      "type": "http",
+      "url": "${PRODUCK_HOSTED_URL:-https://agentic.tryproduck.com}/api/mcp"
+    },
+    "produck-local": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/runtime/produck-local",
       "args": [
-        "-c",
-        "p=\"${PRODUCK_HOME:-$HOME/.produck}/bin/produck\"; [ -x \"$p\" ] || { echo \"Produck is not set up: run the Produck setup skill\" >&2; exit 1; }; exec \"$p\" mcp"
+        "mcp"
       ]
     }
   }
