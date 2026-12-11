@@ -3,7 +3,7 @@ name: save-workflow
 description: Ask to review and save the workflow just finished as a reusable Produck automation
 argument-hint: "[what the automation is for]"
 disable-model-invocation: true
-allowed-tools: mcp__plugin_produck_produck-local__produck_propose_workflow_save, AskUserQuestion, mcp__plugin_produck_produck-local__produck_record_save_answer
+allowed-tools: mcp__plugin_produck_produck-local__produck_propose_workflow_save, mcp__plugin_produck_produck-local__produck_ask_save
 ---
 
 Call `mcp__plugin_produck_produck-local__produck_propose_workflow_save` once to nominate the task this session most recently
@@ -17,20 +17,18 @@ from this run. If a description follows, base the intent on it: $ARGUMENTS
 
 Set `scope` to the save you propose: `network` uploads the masked workflow, where this
 account's agents can search it; `personal` keeps it for this person only. It is a proposal:
-it sets which option the review question lists first, and the person chooses.
+it sets which option the save dialog lists first, and the person chooses.
 
 The call waits for the judge and can take several minutes. Do not call it again
 while it runs.
 
-When it returns `awaitingReview`, follow its `instruction`: ask the person the exact question,
-including the task identifier, with the three options it names, in that order,
-through `AskUserQuestion`. Wait for their answer. Only then call
-`mcp__plugin_produck_produck-local__produck_record_save_answer` with that `taskId` and the decision that matches the option they chose:
-`network`, `personal` or `discard`. Do not prefill an
-answer. Without an answer, leave the task awaiting review and do not call review or save.
+When it returns `awaitingReview`, call `mcp__plugin_produck_produck-local__produck_ask_save` with that `taskId`. Produck shows the
+person its own save dialog. Never ask the save question yourself and never choose for the person.
+If the call says the person made no choice, leave the task awaiting review, do not ask again in this
+turn and do not call save.
 
-Report a save only after the review call succeeds, or if nomination returns an already saved
-journey. If the person declines, report that it was not saved. Never claim nomination saved a skill.
+Report a save only after `mcp__plugin_produck_produck-local__produck_ask_save` reports one, or if nomination returns an already saved
+journey. If the person chose not to save, report that it was not saved. Never claim nomination saved a skill.
 
 If it fails, report the reason it gives and stop; do not retry and do not save anything by other
 means. Two reasons need a next step from me:
