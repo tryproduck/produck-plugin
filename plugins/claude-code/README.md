@@ -19,8 +19,9 @@ reusable journeys.
 ## Parts
 
 - `.mcp.json`: the hosted `produck` server and the local `produck-local` server.
-- `hooks/hooks.json`: a session-start hook and six capture hooks that forward to the local
-  service.
+- `hooks/hooks.json`: a session-start hook, six capture hooks and two display hooks
+  (`SubagentStart`, `PostToolBatch`) that forward to the local service. The display hooks
+  are answered with a Produck line and never stored.
 - `skills/`: `save-workflow` and `find-workflow`.
 
 Remove everything with `~/.produck/bin/produck uninstall --purge`, then uninstall the plugin.
