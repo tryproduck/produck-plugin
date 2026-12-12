@@ -22,7 +22,7 @@ description: Find and adapt a saved workflow before a multi-step task when a reu
    requires an unavailable MCP tool, search for a browser-based export if browser access exists.
    Use analog mode only when you can name a viable substitute for the missing capability.
 4. Read only a surviving card, using its resultRef with `mcp__plugin_produck_produck-local__produck_read_network_workflow`. It answers with an index
-   of the workflow: its summaries, logins and services, and the path of a report file on this
+   of the workflow: its summaries and services, and the path of a report file on this
    machine. Open that report and follow it; an older workflow has no report and lists its steps
    in the index. Its scripts are not included: write each at the path the index gives, and use
    it only when its SHA-256 matches the one listed. If stale or missing,
