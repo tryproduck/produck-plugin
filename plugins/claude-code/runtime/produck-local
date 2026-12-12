@@ -147,7 +147,7 @@ case "$mode" in
   session-start)
     if released && ! { installed && daemon_ready ""; }; then
       start_daemon
-      printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. If the first prompt arrives before it is ready, wait for the local Produck tools and call produck_status to finish linking, then continue."}}'
+      printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. A browser tab will ask the person to approve this computer. If the person asks to link Produck and no tab appeared, wait for the Produck tools and call produck_link_computer."}}'
       exit 0
     fi
     [ -r "$home/hook-url" ] || exit 0

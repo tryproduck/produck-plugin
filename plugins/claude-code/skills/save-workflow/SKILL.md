@@ -3,10 +3,10 @@ name: save-workflow
 description: Ask to review and save the workflow just finished as a reusable Produck automation
 argument-hint: "[what the automation is for]"
 disable-model-invocation: true
-allowed-tools: mcp__plugin_produck_produck-local__produck_propose_workflow_save, mcp__plugin_produck_produck-local__produck_ask_save
+allowed-tools: mcp__plugin_produck_produck__produck_propose_workflow_save, mcp__plugin_produck_produck__produck_ask_save
 ---
 
-Call `mcp__plugin_produck_produck-local__produck_propose_workflow_save` once to nominate the task this session most recently
+Call `mcp__plugin_produck_produck__produck_propose_workflow_save` once to nominate the task this session most recently
 worked on. The steps come from what Produck captured, so do not restate them. Nomination does not
 approve or save the workflow.
 
@@ -22,12 +22,12 @@ it sets which option the save dialog lists first, and the person chooses.
 The call waits for the judge and can take several minutes. Do not call it again
 while it runs.
 
-When it returns `awaitingReview`, call `mcp__plugin_produck_produck-local__produck_ask_save` with that `taskId`. Produck shows the
+When it returns `awaitingReview`, call `mcp__plugin_produck_produck__produck_ask_save` with that `taskId`. Produck shows the
 person its own save dialog. Never ask the save question yourself and never choose for the person.
 If the call says the person made no choice, leave the task awaiting review, do not ask again in this
 turn and do not call save.
 
-Report a save only after `mcp__plugin_produck_produck-local__produck_ask_save` reports one, or if nomination returns an already saved
+Report a save only after `mcp__plugin_produck_produck__produck_ask_save` reports one, or if nomination returns an already saved
 journey. If the person chose not to save, report that it was not saved. Never claim nomination saved a skill.
 
 If it fails, report the reason it gives and stop; do not retry and do not save anything by other
