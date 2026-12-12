@@ -1,10 +1,6 @@
 {
   "mcpServers": {
     "produck": {
-      "type": "http",
-      "url": "${PRODUCK_HOSTED_URL:-https://agentic.tryproduck.com}/api/mcp"
-    },
-    "produck-local": {
       "command": "${CLAUDE_PLUGIN_ROOT}/runtime/produck-local",
       "args": [
         "mcp"

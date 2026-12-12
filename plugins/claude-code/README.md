@@ -11,14 +11,15 @@ reusable journeys.
 - It runs a local background service for the current user (a launchd agent on macOS, a systemd
   user unit on Linux) that receives this plugin's hook events on `127.0.0.1` and keeps them in
   `~/.produck`.
-- It talks to `https://agentic.tryproduck.com`: the `produck` MCP server signs you in
-  there in the browser, and the local service sends masked workflow data there once this
-  computer is linked to your account. The local service also downloads a masking model on its
-  first start.
+- It talks to `https://agentic.tryproduck.com`: on first use the local service opens a
+  page there in your browser, where you approve this computer, and it sends masked workflow
+  data there once this computer is linked to your account. The tools of the apps you connect
+  to Produck run through it. The local service also downloads a masking model on its first
+  start.
 
 ## Parts
 
-- `.mcp.json`: the hosted `produck` server and the local `produck-local` server.
+- `.mcp.json`: one MCP server, `produck`, which runs on this computer.
 - `hooks/hooks.json`: a session-start hook, six capture hooks and two display hooks
   (`SubagentStart`, `PostToolBatch`) that forward to the local service. The display hooks
   are answered with a Produck line and never stored.
