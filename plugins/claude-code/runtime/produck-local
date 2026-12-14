@@ -18,8 +18,9 @@ daemon_identity() {
     curl -sS --fail -m 1 -H @"$home/hook-headers" "$(cat "$home/hook-url")/status" 2>/dev/null |
     "$app/node" -e '
       try {
-        const { pid, version } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+        const { pid, version, harnesses } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
         if (!Number.isInteger(pid) || pid < 2) process.exit(1);
+        if (!harnesses?.includes("claude-code")) process.exit(1);
         console.log(pid, typeof version === "string" ? version : "-");
       } catch { process.exit(1); }
     '
@@ -109,7 +110,7 @@ run_daemon() {
   before="$(daemon_identity || true)"
   if [ "${before#* }" = "$version" ]; then exit 0; fi
   previous="${before%% *}"
-  PATH="$app:$PATH" "$app/node" "$app/produck.cjs" daemon &
+  PATH="$app:$PATH" "$app/node" "$app/produck.cjs" daemon --harness claude-code &
   child=$!
   until daemon_ready "$previous" || ! kill -0 "$child" 2>/dev/null; do sleep 1; done
   release_lock
