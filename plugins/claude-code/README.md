@@ -16,6 +16,25 @@ reusable journeys.
   data there once this computer is linked to your account. The tools of the apps you connect
   to Produck run through it. The local service also downloads a masking model on its first
   start.
+- After a one-time notice at the first session start, the local service sends anonymous
+  telemetry to PostHog under a random id, with no IP address and no person profile: its log
+  lines, the model, cost and duration of each workflow rewrite, one label per save-dialog answer
+  with the judge's score, and per task of a running session (never a past session read from
+  history) one trace with each tool call's name, outcome and duration and the task's prompts.
+  Text is masked on this computer first. Text that still holds a credential, and the trace,
+  label and text of a task flagged sensitive, are never sent; no tool argument or tool response
+  is ever sent. Any one of these turns it off, and it runs only while none does:
+  - Telemetry and AI event text in the Settings of your Produck dashboard, for every computer
+    linked to your account, within 5 minutes. It also removes the prompt, answer and error text
+    from the AI events of the hosted model calls Produck makes for your account, which keep only
+    the model, tokens, latency and whether the call failed. Produck still records product usage
+    events of its website and dashboard.
+  - `PRODUCK_TELEMETRY=0` or `DO_NOT_TRACK=1` in the environment of `produck daemon`.
+    It applies when `produck daemon` next runs, which may be only at the next plugin
+    update; the Settings switch applies within 5 minutes. This computer keeps the choice when
+    the service starts again, even with `PRODUCK_TELEMETRY=1`; to undo it, remove
+    `telemetry.enabled` from `~/.produck/config.json`.
+  - The deployment your computer is linked to.
 
 ## Parts
 
