@@ -3,16 +3,42 @@ set -eu
 umask 077
 home="${PRODUCK_HOME:-$HOME/.produck}"
 self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-release="$(dirname "$self")/release.env"
+release="${2:-$(dirname "$self")/release.env}"
 mode="${1:-}"
 fail() { printf 'Produck: %s\n' "$*" >&2; exit 1; }
 value() { sed -n "s/^$1=//p" "$release" | head -n 1; }
-version="$(value VERSION)"
-app="$home/app/$version"
 lock="$home/app/.lock"
 
 released() { grep -q '^SHA256_' "$release"; }
-installed() { [ -x "$app/node" ] && [ -f "$app/produck.cjs" ]; }
+installed() { [ -x "$1/node" ] && [ -f "$1/produck.cjs" ]; }
+newer() {
+  for build in "$1" "$2"; do
+    printf '%s\n' "$build" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+-[0-9]+[.][0-9]+$' || return 1
+  done
+  left="${1#*-}"
+  right="${2#*-}"
+  [ "${left%.*}" -gt "${right%.*}" ] ||
+    { [ "${left%.*}" -eq "${right%.*}" ] && [ "${left#*.}" -gt "${right#*.}" ]; }
+}
+select_app() {
+  current="$(cat "$home/app-version" 2>/dev/null || true)"
+  version="$(value VERSION)"
+  app="$home/app/$version"
+  if newer "$current" "$version" && installed "$home/app/$current"; then
+    version="$current"
+    app="$home/app/$current"
+  fi
+}
+select_app
+
+updating() { [ -n "$current" ] && { [ "$current" != "$version" ] || [ -d "$lock" ]; }; }
+starting_answer() {
+  if updating; then
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is finishing an update of its local app. Its tools work again in a moment."},"systemMessage":"\u001b[38;2;255;253;246m🬇█\u001b[0m \u001b[1;38;2;255;122;26mProduck\u001b[0m \u001b[38;2;161;161;170m· finishing an update · ready in a moment\u001b[0m"}'
+  else
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. A browser tab will ask the person to approve this computer. If the person asks to link Produck and no tab appeared, wait for the Produck tools and call produck_link_computer."}}'
+  fi
+}
 daemon_identity() {
   [ -r "$home/hook-url" ] && [ -r "$home/hook-headers" ] &&
     curl -sS --fail -m 1 -H @"$home/hook-headers" "$(cat "$home/hook-url")/status" 2>/dev/null |
@@ -32,6 +58,7 @@ daemon_ready() {
 await_daemon() {
   tries="$1"
   while [ "$tries" -gt 0 ]; do
+    select_app
     if daemon_ready "$2"; then return 0; fi
     tries=$((tries - 1))
     sleep 1
@@ -99,6 +126,14 @@ download_bundle() {
   download=""
 }
 
+ensure_installed() {
+  if installed "$app"; then return 0; fi
+  take_lock
+  select_app
+  installed "$app" || download_bundle
+  release_lock
+}
+
 start_daemon() {
   mkdir -p "$home/logs"
   nohup sh "$self" daemon >> "$home/logs/launcher.log" 2>&1 < /dev/null &
@@ -106,7 +141,8 @@ start_daemon() {
 
 run_daemon() {
   take_lock
-  installed || download_bundle
+  select_app
+  installed "$app" || download_bundle
   before="$(daemon_identity || true)"
   if [ "${before#* }" = "$version" ]; then exit 0; fi
   previous="${before%% *}"
@@ -128,11 +164,7 @@ cli() {
 case "$mode" in
   mcp)
     if released; then
-      if ! installed; then
-        take_lock
-        installed || download_bundle
-        release_lock
-      fi
+      ensure_installed
       before="$(daemon_identity || true)"
       if [ "${before#* }" != "$version" ]; then
         previous="${before%% *}"
@@ -142,13 +174,18 @@ case "$mode" in
     fi
     cli mcp
     ;;
+  prepare)
+    released || fail "a development build has no release to prepare"
+    ensure_installed
+    ;;
   daemon)
     if released; then run_daemon; else cli daemon; fi
     ;;
   session-start)
-    if released && ! { installed && daemon_ready ""; }; then
+    if released && ! { installed "$app" && daemon_ready ""; }; then
+      answer="$(starting_answer)"
       start_daemon
-      printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. A browser tab will ask the person to approve this computer. If the person asks to link Produck and no tab appeared, wait for the Produck tools and call produck_link_computer."}}'
+      printf '%s\n' "$answer"
       exit 0
     fi
     [ -r "$home/hook-url" ] || exit 0
@@ -156,6 +193,6 @@ case "$mode" in
       --data-binary @- "$(cat "$home/hook-url")/session-context/claude-code" 2>/dev/null || true
     ;;
   *)
-    fail "usage: produck-local mcp|daemon|session-start"
+    fail "usage: produck-local mcp|prepare|daemon|session-start"
     ;;
 esac

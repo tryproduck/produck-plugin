@@ -11,6 +11,11 @@ reusable journeys.
 - It runs a local background service for the current user (a launchd agent on macOS, a systemd
   user unit on Linux) that receives this plugin's hook events on `127.0.0.1` and keeps them in
   `~/.produck`.
+- The local service checks for a newer Produck release every 6 hours. It downloads and verifies
+  the app, updates this plugin through Claude Code's own command line and restarts itself when
+  Produck is quiet. To turn this off, run `~/.produck/bin/produck updates off`, or set
+  `DISABLE_UPDATES`, `DISABLE_AUTOUPDATER` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in
+  the environment.
 - It talks to `https://agentic.tryproduck.com`: on first use the local service opens a
   page there in your browser, where you approve this computer, and it sends masked workflow
   data there once this computer is linked to your account. The tools of the apps you connect
@@ -18,9 +23,10 @@ reusable journeys.
   start.
 - After a one-time notice at the first session start, the local service sends anonymous
   telemetry to PostHog under a random id, with no IP address and no person profile: its log
-  lines, the model, cost and duration of each workflow rewrite, one label per save-dialog answer
-  with the judge's score, and per task of a running session (never a past session read from
-  history) one trace with each tool call's name, outcome and duration and the task's prompts.
+  lines, the model, cost and duration of each workflow rewrite, the versions and outcome of each
+  plugin update, one label per save-dialog answer with the judge's score, and per task of a
+  running session (never a past session read from history) one trace with each tool call's name,
+  outcome and duration and the task's prompts.
   Text is masked on this computer first. Text that still holds a credential, and the trace,
   label and text of a task flagged sensitive, are never sent; no tool argument or tool response
   is ever sent. Any one of these turns it off, and it runs only while none does:

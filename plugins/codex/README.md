@@ -1,0 +1,13 @@
+# Produck
+
+Produck captures the workflows your coding agent completes and saves the ones that work as
+reusable journeys.
+
+## Updates
+
+A local background service checks for a newer Produck release every 6 hours, downloads and
+verifies the app, and restarts itself when Produck is quiet. A release that changes no file of
+this plugin except its version and app pin leaves the plugin as it is, so newer app builds run
+without a new hook review. Codex asks for a review again when the plugin changes.
+
+To turn updates off, run `~/.produck/bin/produck updates off`.
