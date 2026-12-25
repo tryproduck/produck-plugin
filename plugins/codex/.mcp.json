@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "produck": {
+      "command": "sh",
+      "args": [
+        "runtime/produck-local",
+        "mcp"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "PRODUCK_HOME",
+        "DO_NOT_TRACK",
+        "PRODUCK_TELEMETRY",
+        "DISABLE_UPDATES",
+        "DISABLE_AUTOUPDATER",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "FORCE_AUTOUPDATE_PLUGINS",
+        "CLAUDE_CONFIG_DIR",
+        "CODEX_HOME",
+        "COPILOT_HOME",
+        "COPILOT_CACHE_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+        "OPENCODE_CONFIG_DIR",
+        "GROK_HOME",
+        "GROK_AUTH_PATH"
+      ],
+      "startup_timeout_sec": 300
+    }
+  }
+}

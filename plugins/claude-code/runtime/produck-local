@@ -34,7 +34,7 @@ select_app
 updating() { [ -n "$current" ] && { [ "$current" != "$version" ] || [ -d "$lock" ]; }; }
 starting_answer() {
   if updating; then
-    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is finishing an update of its local app. Its tools work again in a moment."},"systemMessage":"\u001b[38;2;255;253;246m🬇█\u001b[0m \u001b[1;38;2;255;122;26mProduck\u001b[0m \u001b[38;2;161;161;170m· finishing an update · ready in a moment\u001b[0m"}'
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is finishing an update of its local app. Its tools work again in a moment."},"systemMessage":"\u001b[38;2;255;253;246m▗█\u001b[0m \u001b[1;38;2;255;122;26mProduck\u001b[0m \u001b[38;2;161;161;170m· finishing an update · ready in a moment\u001b[0m"}'
   else
     printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Produck is preparing its local app. A browser tab will ask the person to approve this computer. If the person asks to link Produck and no tab appeared, wait for the Produck tools and call produck_link_computer."}}'
   fi
@@ -182,6 +182,7 @@ case "$mode" in
     if released; then run_daemon; else cli daemon; fi
     ;;
   session-start)
+    if [ -n "${GROK_HOOK_EVENT:-}" ]; then exit 0; fi
     if released && ! { installed "$app" && daemon_ready ""; }; then
       answer="$(starting_answer)"
       start_daemon

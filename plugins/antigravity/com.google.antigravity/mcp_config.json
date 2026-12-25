@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "produck": {
+      "timeoutSeconds": 660
+    }
+  }
+}

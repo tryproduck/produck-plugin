@@ -1,5 +1,6 @@
 #!/bin/sh
 home="${PRODUCK_HOME:-$HOME/.produck}"
+if [ -n "${GROK_HOOK_EVENT:-}" ]; then exit 0; fi
 [ -r "$home/hook-url" ] || exit 0
 plugin_header="x-produck-plugin;"
 if { read -r pin < "${0%/*}/../runtime/release.env"; } 2>/dev/null; then
