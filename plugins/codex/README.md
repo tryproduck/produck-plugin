@@ -1,7 +1,8 @@
 # Produck
 
 Produck captures the workflows your coding agent completes and saves the ones that work as
-reusable journeys.
+reusable journeys. The plugin starts Produck's MCP server (`produck`) for the save dialog,
+the link tool and the workflow tools.
 
 ## Updates
 
