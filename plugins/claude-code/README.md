@@ -48,6 +48,6 @@ reusable journeys.
 - `hooks/hooks.json`: a session-start hook, six capture hooks and two display hooks
   (`SubagentStart`, `PostToolBatch`) that forward to the local service. The display hooks
   are answered with a Produck line and never stored.
-- `skills/`: `save-workflow` and `find-workflow`.
+- `skills/`: `save-workflow`, `find-workflow` and `draw-theme`.
 
 Remove everything with `~/.produck/bin/produck uninstall --purge`, then uninstall the plugin.

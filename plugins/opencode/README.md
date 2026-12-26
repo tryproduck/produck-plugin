@@ -25,5 +25,6 @@ turns off.
 - `tui.js`: the plugin's part in OpenCode's terminal, which shows each line the service
   sends for the person (the Produck banner, a finished Produck tool call, a saved journey) as a
   toast. These lines never go to the model.
-- `skills/`: `save-workflow` and `find-workflow`, which the plugin adds to each session.
+- `skills/`: `save-workflow`, `find-workflow` and `draw-theme`, which the plugin adds to each
+  session.
 - `runtime/`: the launcher that installs and starts the Produck app, as in the other plugins.

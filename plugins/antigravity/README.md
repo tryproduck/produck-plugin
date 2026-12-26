@@ -19,6 +19,6 @@ reusable journeys.
   `PreToolUse`, `PostToolUse`, `Stop`) that forward to the local service.
 - `mcp.json`: one MCP server, `produck`, which runs on this computer;
   `com.google.antigravity/mcp_config.json` gives its tool calls 660 seconds.
-- `skills/`: `save-workflow` and `find-workflow`.
+- `skills/`: `save-workflow`, `find-workflow` and `draw-theme`.
 
 Remove everything with `~/.produck/bin/produck uninstall --purge`.

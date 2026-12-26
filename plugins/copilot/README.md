@@ -19,7 +19,7 @@ copilot plugin marketplace add tryproduck/produck-plugin && copilot plugin insta
 - `hooks/hooks.json` forwards the session start, each prompt, each tool call and its result, the
   end of each turn and the end of each session to that service.
 - `.mcp.json` runs one MCP server, `produck`, on this computer.
-- `skills/` holds `save-workflow` and `find-workflow`.
+- `skills/` holds `save-workflow`, `find-workflow` and `draw-theme`.
 - Rewriting a saved workflow runs `copilot` without a terminal under your own GitHub login.
 - The local service checks for a newer Produck release every 6 hours and updates this plugin
   with `copilot plugin marketplace update` and `copilot plugin update`. To turn this off, run

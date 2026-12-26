@@ -19,7 +19,7 @@ grok plugin marketplace add tryproduck/produck-plugin && grok plugin install pro
 - `hooks/hooks.json` forwards the session start, each prompt, each tool call and its result and
   the end of each turn to that service.
 - `.mcp.json` runs one MCP server, `produck`, on this computer.
-- `skills/` holds `save-workflow` and `find-workflow`.
+- `skills/` holds `save-workflow`, `find-workflow` and `draw-theme`.
 - The local service links `~/.grok/rules/produck-workflows.md` (or `$GROK_HOME/rules/`) to
   its index of your saved workflows, `~/.produck/execution_memory.md`, so every Grok session
   reads it as a rule. Grok loads that rule even while this plugin is disabled.
