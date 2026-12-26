@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "produck": {
+      "command": "sh",
+      "args": [
+        "${GROK_PLUGIN_ROOT}/runtime/produck-local",
+        "mcp"
+      ]
+    }
+  }
+}

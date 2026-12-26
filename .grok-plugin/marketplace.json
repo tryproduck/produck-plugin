@@ -1,0 +1,16 @@
+{
+  "name": "produck",
+  "owner": {
+    "name": "Produck"
+  },
+  "plugins": [
+    {
+      "name": "produck",
+      "source": {
+        "type": "local",
+        "path": "./plugins/grok"
+      },
+      "description": "Capture agent workflows and save the ones that work as reusable journeys"
+    }
+  ]
+}
