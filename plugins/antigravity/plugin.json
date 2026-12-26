@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "produck",
-  "version": "0.2.0-617.1",
+  "version": "0.2.0-626.1",
   "description": "Capture agent workflows and save the ones that work as reusable journeys"
 }

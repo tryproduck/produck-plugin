@@ -7,17 +7,13 @@ allowed-tools: produck_propose_workflow_save, produck_ask_save
 ---
 
 Call `produck_propose_workflow_save` once to nominate the task this session most recently
-worked on. The steps come from what Produck captured, so do not restate them. Nomination does not
-approve or save the workflow.
+worked on. The steps come from what Produck captured, so do not restate them. If the person enabled
+automatic saving in Settings, Produck saves eligible workflows for them without asking.
 
 Write `intent` as one imperative sentence that reads correctly after "Use when you need to": the
 goal, the kind of input it starts from and the result it leaves, general enough that someone with
 different inputs recognises their own task. Leave out names, URLs, ids, paths, dates and amounts
 from this run. If a description follows, base the intent on it: $ARGUMENTS
-
-Set `scope` to the save you propose: `network` uploads the masked workflow, where this
-account's agents can search it; `personal` keeps it for this person only. It is a proposal:
-it sets which option the save dialog lists first, and the person chooses.
 
 The call waits for the judge and can take several minutes. Do not call it again
 while it runs.
