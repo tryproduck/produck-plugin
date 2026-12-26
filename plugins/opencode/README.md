@@ -5,8 +5,10 @@ reusable journeys.
 
 ## Install
 
+Needs OpenCode 2 or later.
+
 ```sh
-opencode plugin add github:tryproduck/produck-plugin#main::path:plugins/opencode
+opencode plugin add "github:tryproduck/produck-plugin#main::path:plugins/opencode"
 ```
 
 OpenCode installs this folder from the `main` branch. When the Produck service starts, it pins
