@@ -52,7 +52,7 @@ select_app() {
 select_app
 
 hook_request() (
-  CDPATH= cd "$home" >/dev/null && curl -sS --fail -H @hook-headers "$@"
+  CDPATH= cd "$home" >/dev/null && curl -sS --fail --noproxy '*' -H @hook-headers "$@"
 )
 updating() { [ -n "$current" ] && { [ "$current" != "$version" ] || [ -d "$lock" ]; }; }
 starting_answer() {
@@ -201,7 +201,9 @@ case "$mode" in
       if [ "${before#* }" != "$version" ]; then
         previous="${before%% *}"
         start_daemon
-        await_daemon 120 "$previous" || fail "the local service did not start; see $home/logs"
+        if [ ! -r "$home/config.json" ]; then
+          await_daemon 120 "$previous" || fail "the local service did not start; see $home/logs"
+        fi
       fi
     fi
     cli mcp

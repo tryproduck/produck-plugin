@@ -18,7 +18,7 @@ resolve_home() {
 }
 resolve_home
 hook_request() (
-  CDPATH= cd "$home" >/dev/null && curl -sS --fail -H @hook-headers "$@"
+  CDPATH= cd "$home" >/dev/null && curl -sS --fail --noproxy '*' -H @hook-headers "$@"
 )
 [ -r "$home/hook-url" ] || exit 0
 plugin_header="x-produck-plugin;"
