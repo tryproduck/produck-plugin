@@ -16,7 +16,9 @@ export default {
   id: "produck",
   setup(context) {
     return context.client.rpc(LINES).events.on("line", (event) => {
-      context.ui.toast.show({ sessionID: event.data.sessionID, message: event.data.message });
+      const { sessionID, message } = event.data;
+      const linking = message.includes("/dashboard/link?");
+      context.ui.toast.show({ sessionID, message, ...(linking ? { duration: 60_000 } : {}) });
     });
   },
 };
