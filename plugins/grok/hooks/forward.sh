@@ -23,6 +23,7 @@ hook_request() (
 [ -r "$home/hook-url" ] || exit 0
 plugin_header="x-produck-plugin;"
 if { read -r pin < "${0%/*}/../runtime/release.env"; } 2>/dev/null; then
+  pin="${pin%"$(printf '\r')"}"
   plugin_header="x-produck-plugin: ${pin#VERSION=}"
 fi
 hook_request -m 2 -X POST -H 'content-type: application/json' \
