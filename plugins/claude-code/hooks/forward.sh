@@ -1,10 +1,30 @@
 #!/bin/sh
-home="${PRODUCK_HOME:-$HOME/.produck}"
 if [ -n "${GROK_HOOK_EVENT:-}" ]; then exit 0; fi
+platform() {
+  system="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  case "$system" in
+    mingw* | msys* | cygwin*) printf '%s\n' win32 ;;
+    *) printf '%s\n' "$system" ;;
+  esac
+}
+resolve_home() {
+  if [ -n "${PRODUCK_HOME:-}" ]; then
+    home="$PRODUCK_HOME"
+  elif [ -n "${USERPROFILE:-}" ] && [ "${1:-$(platform)}" = win32 ] &&
+       profile="$(cygpath -u "$USERPROFILE")"; then
+    home="$profile/.produck"
+  else
+    home="$HOME/.produck"
+  fi
+}
+resolve_home
+hook_request() (
+  CDPATH= cd "$home" >/dev/null && curl -sS --fail -H @hook-headers "$@"
+)
 [ -r "$home/hook-url" ] || exit 0
 plugin_header="x-produck-plugin;"
 if { read -r pin < "${0%/*}/../runtime/release.env"; } 2>/dev/null; then
   plugin_header="x-produck-plugin: ${pin#VERSION=}"
 fi
-curl -sS --fail -m 2 -X POST -H @"$home/hook-headers" -H 'content-type: application/json' \
+hook_request -m 2 -X POST -H 'content-type: application/json' \
   -H "$plugin_header" --data-binary @- "$(cat "$home/hook-url")/hooks/$1/$2" 2>/dev/null || true

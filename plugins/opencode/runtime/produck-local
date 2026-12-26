@@ -1,16 +1,36 @@
 #!/bin/sh
 set -eu
 umask 077
-home="${PRODUCK_HOME:-$HOME/.produck}"
-self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+platform() {
+  system="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  case "$system" in
+    mingw* | msys* | cygwin*) printf '%s\n' win32 ;;
+    *) printf '%s\n' "$system" ;;
+  esac
+}
+resolve_home() {
+  if [ -n "${PRODUCK_HOME:-}" ]; then
+    home="$PRODUCK_HOME"
+  elif [ -n "${USERPROFILE:-}" ] && [ "${1:-$(platform)}" = win32 ] &&
+       profile="$(cygpath -u "$USERPROFILE")"; then
+    home="$profile/.produck"
+  else
+    home="$HOME/.produck"
+  fi
+}
+os="$(platform)"
+resolve_home "$os"
+self="$(CDPATH= cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 release="${2:-$(dirname "$self")/release.env}"
 mode="${1:-}"
 fail() { printf 'Produck: %s\n' "$*" >&2; exit 1; }
 value() { sed -n "s/^$1=//p" "$release" | head -n 1; }
 lock="$home/app/.lock"
+node_executable=node
+if [ "$os" = win32 ]; then node_executable=node.exe; fi
 
 released() { grep -q '^SHA256_' "$release"; }
-installed() { [ -x "$1/node" ] && [ -f "$1/produck.cjs" ]; }
+installed() { [ -x "$1/$node_executable" ] && [ -f "$1/produck.cjs" ]; }
 newer() {
   for build in "$1" "$2"; do
     printf '%s\n' "$build" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+-[0-9]+[.][0-9]+$' || return 1
@@ -31,6 +51,9 @@ select_app() {
 }
 select_app
 
+hook_request() (
+  CDPATH= cd "$home" >/dev/null && curl -sS --fail -H @hook-headers "$@"
+)
 updating() { [ -n "$current" ] && { [ "$current" != "$version" ] || [ -d "$lock" ]; }; }
 starting_answer() {
   if updating; then
@@ -41,8 +64,8 @@ starting_answer() {
 }
 daemon_identity() {
   [ -r "$home/hook-url" ] && [ -r "$home/hook-headers" ] &&
-    curl -sS --fail -m 1 -H @"$home/hook-headers" "$(cat "$home/hook-url")/status" 2>/dev/null |
-    "$app/node" -e '
+    hook_request -m 1 "$(cat "$home/hook-url")/status" 2>/dev/null |
+    "$app/$node_executable" -e '
       try {
         const { pid, version, harnesses } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
         if (!Number.isInteger(pid) || pid < 2) process.exit(1);
@@ -91,7 +114,6 @@ release_lock() {
 }
 
 download_bundle() {
-  os="$(uname -s | tr '[:upper:]' '[:lower:]')"
   arch="$(uname -m)"
   case "$arch" in
     x86_64 | amd64) arch=x64 ;;
@@ -109,7 +131,7 @@ download_bundle() {
   printf '%s' "$expected" | grep -Eq '^[a-f0-9]{64}$' || fail "invalid release SHA-256"
   download="$(mktemp -d)"
   archive="produck-$version-$os-$arch.tar.gz"
-  curl --fail -sSL -o "$download/$archive" "$base/$archive" || fail "could not download $base/$archive"
+  curl --fail -sSL "$base/$archive" > "$download/$archive" || fail "could not download $base/$archive"
   if command -v shasum >/dev/null 2>&1; then
     actual="$(shasum -a 256 "$download/$archive" | cut -d ' ' -f 1)"
   else
@@ -118,7 +140,7 @@ download_bundle() {
   [ "$actual" = "$expected" ] || fail "SHA-256 mismatch for $archive: expected $expected, got $actual"
   rm -rf "$app.partial"
   mkdir "$app.partial"
-  tar -xzf "$download/$archive" -C "$app.partial"
+  (CDPATH= cd "$app.partial" >/dev/null && tar -xzf -) < "$download/$archive"
   cp "$release" "$app.partial/release.env"
   rm -rf "$app"
   mv "$app.partial" "$app"
@@ -139,6 +161,16 @@ start_daemon() {
   nohup sh "$self" daemon >> "$home/logs/launcher.log" 2>&1 < /dev/null &
 }
 
+run_node() {
+  entry="$app/produck.cjs"
+  if [ "$os" = win32 ]; then
+    PRODUCK_HOME="$(cygpath -am "$home")"
+    export PRODUCK_HOME
+    entry="$(cygpath -am "$entry")"
+  fi
+  PATH="$app:$PATH" exec "$app/$node_executable" "$entry" "$@"
+}
+
 run_daemon() {
   take_lock
   select_app
@@ -146,7 +178,7 @@ run_daemon() {
   before="$(daemon_identity || true)"
   if [ "${before#* }" = "$version" ]; then exit 0; fi
   previous="${before%% *}"
-  PATH="$app:$PATH" "$app/node" "$app/produck.cjs" daemon --harness opencode &
+  run_node daemon --harness opencode &
   child=$!
   until daemon_ready "$previous" || ! kill -0 "$child" 2>/dev/null; do sleep 1; done
   release_lock
@@ -155,7 +187,7 @@ run_daemon() {
 
 cli() {
   if released; then
-    PATH="$app:$PATH" exec "$app/node" "$app/produck.cjs" "$@"
+    run_node "$@"
   fi
   [ -x "$home/bin/produck" ] || fail "development build: run ./run.sh in the Produck checkout"
   exec "$home/bin/produck" "$@"
@@ -189,7 +221,7 @@ case "$mode" in
       exit 0
     fi
     [ -r "$home/hook-url" ] || exit 0
-    curl -sS --fail -m 2 -X POST -H @"$home/hook-headers" -H 'content-type: application/json' \
+    hook_request -m 2 -X POST -H 'content-type: application/json' \
       --data-binary @- "$(cat "$home/hook-url")/session-context/opencode" 2>/dev/null || true
     ;;
   *)
