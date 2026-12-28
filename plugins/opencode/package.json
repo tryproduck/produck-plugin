@@ -1,6 +1,6 @@
 {
   "name": "produck",
-  "version": "0.2.0-683.1",
+  "version": "0.2.0-714.1",
   "description": "Capture agent workflows and save the ones that work as reusable journeys",
   "type": "module",
   "private": true
