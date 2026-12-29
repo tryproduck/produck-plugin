@@ -9,6 +9,7 @@
       "cwd": ".",
       "env_vars": [
         "PRODUCK_HOME",
+        "PRODUCK_JUDGE_URL",
         "DO_NOT_TRACK",
         "PRODUCK_TELEMETRY",
         "DISABLE_UPDATES",
