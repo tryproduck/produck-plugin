@@ -12,3 +12,8 @@ this plugin except its version and app pin leaves the plugin as it is, so newer 
 without a new hook review. Codex asks for a review again when the plugin changes.
 
 To turn updates off, run `~/.produck/bin/produck updates off`.
+
+- The local service does not read your earlier coding agent sessions unless you allow it. Choose
+  On for "Import prior sessions" in the dashboard's setup card before you link this computer, or
+  press "Import last 30 days" later on the page `~/.produck/bin/produck history` opens. It then finds the workflows in those
+  sessions and saves them, which uses credits. `~/.produck/bin/produck history-import off` stops it.
