@@ -1,4 +1,9 @@
 #!/bin/sh
+case "${GIT_CONFIG_PARAMETERS:-}" in
+  *alias.produck*)
+    unset GIT_DIR GIT_PREFIX GIT_CONFIG_PARAMETERS GIT_EXEC_PATH
+    ;;
+esac
 platform() {
   system="$(uname -s | tr '[:upper:]' '[:lower:]')"
   case "$system" in

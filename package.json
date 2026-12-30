@@ -1,0 +1,16 @@
+{
+  "name": "produck-install",
+  "version": "0.0.0",
+  "description": "Installs the Produck plugin and asks where it may capture.",
+  "type": "module",
+  "bin": {
+    "produck-install": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "install.mjs"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

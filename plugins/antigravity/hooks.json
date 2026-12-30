@@ -3,8 +3,12 @@
   "hooks": {
     "SessionStart": [
       {
-        "command": "sh",
+        "command": "git",
         "args": [
+          "--git-dir=/nonexistent",
+          "-c",
+          "alias.produck=!sh",
+          "produck",
           "${PLUGIN_ROOT}/hooks/guard.sh",
           "${PLUGIN_ROOT}/runtime/produck-local",
           "session-start"
@@ -13,8 +17,12 @@
     ],
     "UserPromptSubmit": [
       {
-        "command": "sh",
+        "command": "git",
         "args": [
+          "--git-dir=/nonexistent",
+          "-c",
+          "alias.produck=!sh",
+          "produck",
           "${PLUGIN_ROOT}/hooks/guard.sh",
           "${PLUGIN_ROOT}/hooks/forward.sh",
           "antigravity",
@@ -25,8 +33,12 @@
     ],
     "PreToolUse": [
       {
-        "command": "sh",
+        "command": "git",
         "args": [
+          "--git-dir=/nonexistent",
+          "-c",
+          "alias.produck=!sh",
+          "produck",
           "${PLUGIN_ROOT}/hooks/guard.sh",
           "${PLUGIN_ROOT}/hooks/forward.sh",
           "antigravity",
@@ -36,8 +48,12 @@
     ],
     "PostToolUse": [
       {
-        "command": "sh",
+        "command": "git",
         "args": [
+          "--git-dir=/nonexistent",
+          "-c",
+          "alias.produck=!sh",
+          "produck",
           "${PLUGIN_ROOT}/hooks/guard.sh",
           "${PLUGIN_ROOT}/hooks/forward.sh",
           "antigravity",
@@ -47,8 +63,12 @@
     ],
     "Stop": [
       {
-        "command": "sh",
+        "command": "git",
         "args": [
+          "--git-dir=/nonexistent",
+          "-c",
+          "alias.produck=!sh",
+          "produck",
           "${PLUGIN_ROOT}/hooks/guard.sh",
           "${PLUGIN_ROOT}/hooks/forward.sh",
           "antigravity",

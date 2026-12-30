@@ -1,8 +1,12 @@
 {
   "mcpServers": {
     "produck": {
-      "command": "sh",
+      "command": "git",
       "args": [
+        "--git-dir=/nonexistent",
+        "-c",
+        "alias.produck=!sh",
+        "produck",
         "${GROK_PLUGIN_ROOT}/runtime/produck-local",
         "mcp"
       ]

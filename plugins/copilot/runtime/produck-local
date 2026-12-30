@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 umask 077
+case "${GIT_CONFIG_PARAMETERS:-}" in
+  *alias.produck*)
+    unset GIT_DIR GIT_PREFIX GIT_CONFIG_PARAMETERS GIT_EXEC_PATH
+    ;;
+esac
 platform() {
   system="$(uname -s | tr '[:upper:]' '[:lower:]')"
   case "$system" in
@@ -203,6 +208,8 @@ case "$mode" in
         start_daemon
         if [ ! -r "$home/config.json" ]; then
           await_daemon 120 "$previous" || fail "the local service did not start; see $home/logs"
+        elif [ -z "$before" ]; then
+          await_daemon 2 "$previous" || true
         fi
       fi
     fi
