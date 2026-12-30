@@ -16,6 +16,10 @@ reusable journeys.
   Produck is quiet. To turn this off, run `~/.produck/bin/produck updates off`, or set
   `DISABLE_UPDATES`, `DISABLE_AUTOUPDATER` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in
   the environment.
+- The local service does not read your earlier coding agent sessions unless you allow it. Choose
+  On for "Import prior sessions" in the dashboard's setup card before you link this computer, or
+  press "Import last 30 days" later on the page `~/.produck/bin/produck history` opens. It then finds the workflows in those
+  sessions and saves them, which uses credits. `~/.produck/bin/produck history-import off` stops it.
 - It talks to `https://agentic.tryproduck.com`: on first use the local service opens a
   page there in your browser, where you approve this computer, and it sends masked workflow
   data there once this computer is linked to your account. The tools of the apps you connect
