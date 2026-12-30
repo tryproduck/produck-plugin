@@ -1,11 +1,8 @@
 {
   "mcpServers": {
     "produck": {
-      "command": "sh",
-      "args": [
-        "-c",
-        "exec \"$COPILOT_PLUGIN_ROOT\"/runtime/produck-local mcp"
-      ],
+      "command": "${COPILOT_PLUGIN_ROOT}/runtime/produck-mcp",
+      "args": [],
       "timeout": 660000
     }
   }

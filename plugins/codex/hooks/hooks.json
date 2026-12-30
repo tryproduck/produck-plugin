@@ -6,6 +6,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/runtime/produck-local\" session-start",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/runtime/produck-local\" session-start",
             "timeout": 5
           }
         ]
@@ -17,6 +18,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/hooks/forward.sh\" codex UserPromptSubmit",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/hooks/forward.sh\" codex UserPromptSubmit",
             "timeout": 5
           }
         ]
@@ -28,6 +30,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/hooks/forward.sh\" codex PreToolUse",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/hooks/forward.sh\" codex PreToolUse",
             "timeout": 5
           }
         ]
@@ -39,6 +42,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/hooks/forward.sh\" codex PostToolUse",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/hooks/forward.sh\" codex PostToolUse",
             "timeout": 5
           }
         ]
@@ -50,6 +54,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/hooks/forward.sh\" codex Stop",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/hooks/forward.sh\" codex Stop",
             "timeout": 5
           }
         ]
@@ -61,6 +66,7 @@
           {
             "type": "command",
             "command": "sh \"${PLUGIN_ROOT}/hooks/forward.sh\" codex SessionEnd",
+            "commandWindows": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${PLUGIN_ROOT}/hooks/forward.sh\" codex SessionEnd",
             "timeout": 3
           }
         ]

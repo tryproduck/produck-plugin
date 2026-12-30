@@ -46,6 +46,53 @@ reusable journeys.
     `telemetry.enabled` from `~/.produck/config.json`.
   - The deployment your computer is linked to.
 
+## One directory only
+
+With Node 18 or newer, this installs the plugin and asks whether to capture every folder or only
+the current one:
+
+```sh
+npx github:tryproduck/produck-plugin
+```
+
+To choose the current directory without the installer, run this from it before installing the plugin:
+
+```sh
+mkdir -p -m 700 ~/.produck && pwd > ~/.produck/capture-directory
+```
+
+On Windows, use PowerShell and not Git Bash:
+
+```powershell
+New-Item -ItemType Directory -Force $HOME\.produck | Out-Null
+Set-Content -Encoding utf8 $HOME\.produck\capture-directory (Get-Location).Path
+```
+
+An older Produck plugin does not know this choice. If you already have the plugin, run the installer
+above, which also updates it, or update it yourself and start a new session:
+
+```sh
+claude plugin marketplace update produck
+claude plugin update produck@produck --scope user
+```
+
+Once installed, `~/.produck/bin/produck scope <directory>` changes it and
+`produck scope off` removes it. It covers subfolders and every coding agent Produck captures:
+hook events and prompts from elsewhere are dropped unstored, and history is replayed only from
+sessions that started inside. The `produck` MCP tools stay available wherever your agent loads
+them.
+
+Installing with `--scope local` from a directory also keeps Claude Code from loading this plugin
+elsewhere:
+
+```sh
+claude plugin install produck --marketplace tryproduck/produck-plugin --scope local
+```
+
+In a git repository the plugin then loads anywhere inside the repository; outside one, only in
+sessions started in that exact directory. To remove it, first run
+`claude plugin uninstall produck@produck --scope local` there.
+
 ## Parts
 
 - `.mcp.json`: one MCP server, `produck`, which runs on this computer.

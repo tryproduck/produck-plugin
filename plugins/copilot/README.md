@@ -8,8 +8,12 @@ reusable journeys.
 Run this in your terminal, then approve this computer in the browser tab that opens.
 
 ```sh
-copilot plugin marketplace add tryproduck/produck-plugin && copilot plugin install produck@produck && copilot
+copilot plugin marketplace add tryproduck/produck-plugin
+copilot plugin install produck@produck
+copilot
 ```
+
+On Windows, Produck needs Git for Windows and PowerShell 7 or later.
 
 ## What this plugin does on your computer
 

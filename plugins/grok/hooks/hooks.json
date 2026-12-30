@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/runtime/produck-local\" session-start",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/runtime/produck-local\" session-start",
             "timeout": 5
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok UserPromptSubmit",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok UserPromptSubmit",
             "timeout": 5
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PreToolUse",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PreToolUse",
             "timeout": 5
           }
         ]
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PostToolUse",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PostToolUse",
             "timeout": 5
           }
         ]
@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PostToolUseFailure",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok PostToolUseFailure",
             "timeout": 5
           }
         ]
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok Stop",
+            "command": "git --git-dir=/nonexistent -c alias.produck=!sh produck \"${GROK_PLUGIN_ROOT}/hooks/forward.sh\" grok Stop",
             "timeout": 5
           }
         ]

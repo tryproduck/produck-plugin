@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "produck": {
+      "command": "git",
+      "args": [
+        "--git-dir=/nonexistent",
+        "-c",
+        "alias.produck=!sh",
+        "produck",
+        "${PLUGIN_ROOT}/runtime/produck-local",
+        "mcp"
+      ],
+      "timeoutSeconds": 660
+    }
+  }
+}

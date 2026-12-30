@@ -3,6 +3,10 @@
 Produck captures the workflows your coding agent completes and saves the ones that work as
 reusable journeys.
 
+## Requirements
+
+Produck needs Git to run the MCP server and hooks; on Windows, Git for Windows.
+
 ## What this plugin does on your computer
 
 - On first use, `runtime/produck-local` downloads the Produck app archive pinned in

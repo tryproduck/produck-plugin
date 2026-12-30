@@ -5,13 +5,13 @@ reusable journeys.
 
 ## Install
 
-Needs OpenCode 2 or later.
+Needs OpenCode 2 or later, and on Windows also Git for Windows.
 
 ```sh
 opencode plugin add "github:tryproduck/produck-plugin#main::path:plugins/opencode"
 ```
 
-OpenCode installs this folder from the `main` branch. When the Produck service starts, it pins
+OpenCode installs this folder from the `main` branch. Once the computer is quiet, the Produck service pins
 the plugin to the tag of the release it runs, so OpenCode does not move it on its own. The service
 moves the plugin to a newer release only as part of its own update, which `produck updates off`
 turns off.

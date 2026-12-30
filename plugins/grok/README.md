@@ -5,10 +5,14 @@ reusable journeys.
 
 ## Install
 
+Produck needs Git to run the MCP server and hooks; on Windows, Git for Windows.
+
 Run this in your terminal, then approve this computer in the browser tab that opens.
 
 ```sh
-grok plugin marketplace add tryproduck/produck-plugin && grok plugin install produck@produck-plugin --trust && grok
+grok plugin marketplace add tryproduck/produck-plugin
+grok plugin install produck@produck-plugin --trust
+grok
 ```
 
 ## What this plugin does on your computer

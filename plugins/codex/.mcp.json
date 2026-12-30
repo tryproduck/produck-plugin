@@ -1,11 +1,8 @@
 {
   "mcpServers": {
     "produck": {
-      "command": "sh",
-      "args": [
-        "runtime/produck-local",
-        "mcp"
-      ],
+      "command": "runtime/produck-mcp",
+      "args": [],
       "cwd": ".",
       "env_vars": [
         "PRODUCK_HOME",

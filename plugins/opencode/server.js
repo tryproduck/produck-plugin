@@ -99,7 +99,8 @@ function list(directory) {
 
 function skill(name) {
   const path = join(root, "skills", name, "SKILL.md");
-  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(read(path) ?? "");
+  const text = (read(path) ?? "").replaceAll("\r\n", "\n");
+  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
   if (!match) return undefined;
   const field = (key) => new RegExp("^" + key + ":\\s*(.+)$", "m").exec(match[1])?.[1].trim();
   const description = field("description");
@@ -122,9 +123,18 @@ function modelName(model) {
 async function setup(ctx) {
   const fallback = ctx.location?.directory ?? process.cwd();
   const home = process.env.PRODUCK_HOME ? { PRODUCK_HOME: process.env.PRODUCK_HOME } : {};
-  const command = ["sh", join(root, "runtime", "produck-local"), "mcp"];
+  const command =
+    process.platform === "win32"
+      ? [join(root, "runtime", "produck-mcp.cmd")]
+      : ["sh", join(root, "runtime", "produck-local"), "mcp"];
   await ctx.mcp.transform((editor) =>
-    editor.set("produck", { type: "local", command, environment: home, codemode: false }),
+    editor.set("produck", {
+      type: "local",
+      command,
+      environment: home,
+      codemode: false,
+      timeout: { startup: 660000 },
+    }),
   );
   const skills = list(join(root, "skills")).flatMap((name) => skill(name) ?? []);
   await Promise.resolve()
@@ -162,6 +172,16 @@ async function setup(ctx) {
     return known;
   }
 
+  async function chosenModel(sessionID, served) {
+    if (served?.providerID !== "github-copilot") return served;
+    try {
+      const { model } = await within(ctx.session.get({ sessionID }), SESSION_READ_MS);
+      return model?.providerID === served.providerID ? model : served;
+    } catch {
+      return served;
+    }
+  }
+
   await ctx.session.hook("prompt", async (input) => {
     const { sessionID } = input;
     const session = await sessionOf(sessionID);
@@ -178,7 +198,7 @@ async function setup(ctx) {
   await ctx.session.hook("context", async (request) => {
     const { sessionID } = request;
     if ((await sessionOf(sessionID)).child) return;
-    const model = modelName(request.model);
+    const model = modelName(await chosenModel(sessionID, request.model));
     if (model) models.set(sessionID, model);
     for (const text of [indexes.get(sessionID), contexts.get(sessionID)])
       if (text && !request.system.some((part) => part.text === text))
